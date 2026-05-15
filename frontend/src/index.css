@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   XPulse — design tokens
+   ------------------------------------------------------------
+   Base palette inspired by trading terminals + cyberpunk dashboards.
+   Uses HSL so Tailwind utilities can recolour with `bg-primary/40` etc.
+   ============================================================ */
+
+@layer base {
+  :root {
+    /* light mode (rarely used — kept for completeness) */
+    --background: 220 20% 98%;
+    --foreground: 224 71% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71% 4%;
+    --primary: 199 89% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 224 71% 4%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 199 89% 48%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 199 89% 48%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    --background: 220 27% 6%;          /* near-black with blue tint */
+    --foreground: 213 31% 91%;
+    --card: 222 24% 9%;
+    --card-foreground: 213 31% 91%;
+    --primary: 188 95% 60%;            /* cyan */
+    --primary-foreground: 222 47% 6%;
+    --secondary: 220 18% 14%;
+    --secondary-foreground: 213 31% 91%;
+    --muted: 220 18% 12%;
+    --muted-foreground: 215 16% 60%;
+    --accent: 262 83% 70%;             /* violet */
+    --accent-foreground: 222 47% 6%;
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 18% 16%;
+    --input: 220 18% 14%;
+    --ring: 188 95% 60%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html, body {
+    @apply h-full;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+}
+
+/* ----- Glass surface utility ----- */
+@layer components {
+  .glass {
+    @apply bg-card/60 backdrop-blur-xl backdrop-saturate-150
+           border border-white/5 shadow-card;
+  }
+  .glass-strong {
+    @apply bg-card/80 backdrop-blur-2xl backdrop-saturate-150
+           border border-white/10 shadow-card;
+  }
+  .panel {
+    @apply glass rounded-xl p-4;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .ring-glow {
+    box-shadow: 0 0 0 1px hsl(var(--primary) / .35), 0 0 32px -8px hsl(var(--primary) / .55);
+  }
+  .text-gradient {
+    background: linear-gradient(120deg, hsl(var(--primary)), hsl(var(--accent)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ----- Scrollbars ----- */
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / .4);
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+/* ----- Subtle scan-line animation for cyberpunk feel ----- */
+.scanlines::before {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.02) 0px,
+    rgba(255,255,255,0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}

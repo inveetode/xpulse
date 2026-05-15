@@ -1,0 +1,88 @@
+version: "3.9"
+
+# ============================================================
+#  XPulse — docker-compose
+# ============================================================
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: xpulse-backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # переопределение для контейнера
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:///./data/xpulse.db}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - backend_data:/app/data
+      - backend_exports:/app/exports
+      - models_cache:/root/.cache/xpulse/models
+    depends_on:
+      - db
+    networks:
+      - xpulse_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: xpulse-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE: http://localhost:8000
+      VITE_WS_BASE: ws://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - xpulse_net
+
+  db:
+    image: postgres:16-alpine
+    container_name: xpulse-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: xpulse
+      POSTGRES_PASSWORD: xpulse
+      POSTGRES_DB: xpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - xpulse_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xpulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: xpulse-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - xpulse_net
+
+networks:
+  xpulse_net:
+    driver: bridge
+
+volumes:
+  backend_data:
+  backend_exports:
+  models_cache:
+  db_data:

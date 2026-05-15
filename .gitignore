@@ -1,0 +1,38 @@
+# ----- Python -----
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# ----- Database -----
+*.db
+*.sqlite
+*.sqlite3
+backend/data/
+
+# ----- Logs / exports -----
+logs/
+exports/
+*.log
+
+# ----- Node -----
+node_modules/
+dist/
+.vite/
+
+# ----- Editors -----
+.vscode/
+.idea/
+.DS_Store
+
+# ----- AI cache -----
+.cache/
+models_cache/
+
+# ----- Local tooling -----
+.claude/
+.playwright-mcp/
