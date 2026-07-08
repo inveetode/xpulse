@@ -1,7 +1,7 @@
 """Twitter OAuth 1.0a PIN-based routes."""
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from loguru import logger
@@ -13,6 +13,7 @@ from app.core.security import CurrentUser
 from app.database import get_db
 from app.models.post import Post
 from app.models.twitter_auth import TwitterAuth
+from app.services.xquik_import import normalize_xquik_tweet_rows
 from app.services import twitter_oauth
 
 router = APIRouter()
@@ -268,6 +269,21 @@ class SyncTweet(BaseModel):
 
 class SyncTweetsRequest(BaseModel):
     tweets: list[SyncTweet]
+
+
+class XquikExportRequest(BaseModel):
+    rows: list[dict[str, Any]]
+
+
+@router.post("/sync-xquik-export")
+async def sync_xquik_export(
+    body: XquikExportRequest,
+    user: CurrentUser,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> dict:
+    """Normalize Xquik export rows and upsert them into the local post store."""
+    tweets = [SyncTweet(**row) for row in normalize_xquik_tweet_rows(body.rows)]
+    return await sync_tweets(SyncTweetsRequest(tweets=tweets), user, db)
 
 
 @router.post("/sync-tweets")
